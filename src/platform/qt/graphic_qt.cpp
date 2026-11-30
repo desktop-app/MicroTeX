@@ -335,12 +335,11 @@ void Graphics2D_qt::drawTextAsPath(
     const QString& text,
     float x,
     float y) {
-  // Draw glyphs as filled outlines instead of QPainter::drawText: the
-  // glyph-image path goes through FT_Render_Glyph, which fails with
-  // FT_Err_Raster_Overflow (0x62) at our huge supersampled pixel sizes
-  // under some systems' fontconfig render settings (e.g. antialiasing
-  // disabled forces the legacy monochrome rasterizer). Path filling only
-  // extracts outlines, so the system rasterization config can't break it.
+  // Draw glyphs as filled outlines instead of QPainter::drawText: glyph
+  // fonts are 1px and get their size from the painter transform, while
+  // FreeType 2.14.2+ refuses to rasterize bitmaps over 10-16 ppem with
+  // FT_Err_Raster_Overflow (0x62), leaving such glyphs blank:
+  // https://gitlab.freedesktop.org/freetype/freetype/-/commit/341049a95bacfc5debf6c9daf537b7acec27f3dd
   QPainterPath path;
   path.setFillRule(Qt::WindingFill);
   path.addText(QPointF(x, y), font, text);
